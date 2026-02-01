@@ -1,6 +1,6 @@
-# HardwareHQ Skill
+# HardwareHQ OpenClaw Oracle Skill
 
-Complete AI hardware intelligence platform for OpenClaw agents.
+Complete AI Infrastructure intelligence platform+ tool suite for OpenClaw agents.
 
 ## Capabilities
 
