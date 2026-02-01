@@ -1,0 +1,145 @@
+name: hardwarehq
+version: 1.0.0
+description: Complete AI hardware intelligence platform - GPU pricing, stock tracking, compatibility checking, and cost calculation. 50+ cloud providers, 13+ retailers, 293+ models.
+author: HardwareHQ.io
+homepage: https://hardwarehq.io
+repository: https://github.com/HardwareHQio/hardwarehq-skill
+license: MIT
+tags: [gpu, cloud, pricing, hardware, compatibility, stock, cost, ai, oracle]
+
+config:
+  api_key:
+    type: string
+    required: false
+    description: "Pro API key for unlimited access (600 calls/month free without)"
+    env: HARDWAREHQ_API_KEY
+  base_url:
+    type: string
+    default: "https://hardwarehq.io/api/v1"
+
+tools:
+  # Cloud Pricing Tools
+  - name: get_cloud_pricing
+    description: Real-time GPU cloud pricing across 50+ providers (RunPod, Vast.ai, AWS, Azure, GCP, Lambda, CoreWeave, etc.)
+    endpoint: /pricing/cloud
+    method: GET
+    parameters:
+      gpu: {type: string, required: true, description: "GPU model (H100, A100, RTX4090, etc.)"}
+      region: {type: string, required: false, description: "Filter by region (us-east, eu-west, etc.)"}
+      provider: {type: string, required: false, description: "Filter by provider"}
+      type: {type: string, default: "all", enum: ["all", "spot", "ondemand"], description: "Pricing type"}
+
+  - name: compare_cloud_vendors
+    description: Compare GPU pricing across cloud vendors with cost/TFLOP metrics
+    endpoint: /pricing/compare
+    method: GET
+    parameters:
+      gpu: {type: string, required: true}
+      metric: {type: string, default: "price", enum: ["price", "cost_per_tflop"]}
+
+  - name: get_cloud_deals
+    description: Current GPU deals and arbitrage opportunities across cloud providers
+    endpoint: /pricing/deals
+    method: GET
+    parameters:
+      gpu: {type: string, required: false}
+      max_price: {type: number, required: false}
+
+  # Stock Tracking Tools
+  - name: search_gpu_stock
+    description: Search GPU stock availability across 13+ retailers (Amazon, Newegg, B&H, Best Buy, etc.)
+    endpoint: /stock/search
+    method: GET
+    parameters:
+      gpu: {type: string, required: true, description: "GPU model (RTX 4090, RX 7900 XTX, etc.)"}
+      retailer: {type: string, required: false}
+      in_stock_only: {type: boolean, default: false}
+
+  - name: get_retail_price_history
+    description: Historical retail pricing data for GPUs
+    endpoint: /stock/history
+    method: GET
+    parameters:
+      gpu: {type: string, required: true}
+      days: {type: integer, default: 30}
+
+  - name: get_restock_alerts
+    description: Query restock alerts for hard-to-find GPUs
+    endpoint: /stock/alerts
+    method: GET
+    parameters:
+      gpu: {type: string, required: false}
+      alert_type: {type: string, default: "restock", enum: ["restock", "price_drop", "msrp"]}
+
+  # Compatibility Tools
+  - name: can_i_run_it
+    description: Check if an AI model can run on a specific GPU with quantization options
+    endpoint: /compatibility/check
+    method: GET
+    parameters:
+      model: {type: string, required: true, description: "Model name (Llama-3.1-70B, Mistral-7B, etc.)"}
+      gpu: {type: string, required: true, description: "GPU model (RTX 4090, A100, etc.)"}
+      context: {type: integer, default: 4096, description: "Context window size"}
+      quantization: {type: string, default: "auto", enum: ["auto", "fp16", "q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_s", "q2_k"]}
+
+  - name: get_vram_requirements
+    description: Calculate VRAM needed for a model configuration
+    endpoint: /compatibility/vram
+    method: GET
+    parameters:
+      model: {type: string, required: true}
+      context: {type: integer, default: 4096}
+      quantization: {type: string, default: "fp16"}
+      batch_size: {type: integer, default: 1}
+      mode: {type: string, default: "inference", enum: ["inference", "training", "fine-tuning", "lora"]}
+
+  - name: find_compatible_gpus
+    description: Find all GPUs that can run a specific model within budget
+    endpoint: /compatibility/gpus
+    method: GET
+    parameters:
+      model: {type: string, required: true}
+      max_budget: {type: number, required: false}
+      min_vram: {type: integer, required: false}
+      quantization: {type: string, default: "q4_k_m"}
+
+  # Cost Calculator Tools
+  - name: calculate_training_cost
+    description: Estimate cost to train or fine-tune a model
+    endpoint: /cost/training
+    method: GET
+    parameters:
+      model: {type: string, required: true, description: "Model name or parameter count"}
+      gpu: {type: string, required: true}
+      dataset_tokens: {type: integer, required: true}
+      method: {type: string, default: "full", enum: ["full", "lora", "qlora"]}
+      cloud_provider: {type: string, required: false, enum: ["aws", "gcp", "azure", "lambda", "coreweave", "runpod", "vastai"]}
+
+  - name: calculate_inference_cost
+    description: Estimate monthly inference costs based on usage
+    endpoint: /cost/inference
+    method: GET
+    parameters:
+      model: {type: string, required: true}
+      tokens_per_day: {type: integer, required: true}
+      deployment: {type: string, default: "self_hosted", enum: ["self_hosted", "api", "serverless"]}
+      provider: {type: string, required: false}
+
+  - name: cloud_vs_buy_tco
+    description: TCO comparison between buying GPUs vs renting cloud instances
+    endpoint: /cost/tco
+    method: GET
+    parameters:
+      gpu: {type: string, required: true}
+      utilization_hours_per_day: {type: number, default: 8}
+      duration_months: {type: integer, default: 12}
+      workload_type: {type: string, default: "training", enum: ["training", "inference", "mixed"]}
+
+  - name: get_budget_recommendation
+    description: Get hardware recommendations for a specific budget
+    endpoint: /cost/budget
+    method: GET
+    parameters:
+      budget: {type: number, required: true}
+      use_case: {type: string, required: true, enum: ["inference", "training", "fine_tuning", "mixed"]}
+      prefer_cloud: {type: boolean, default: false}
